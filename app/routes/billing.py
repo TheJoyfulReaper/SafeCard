@@ -17,6 +17,8 @@ def plans():
 @login_required
 def checkout():
     stripe.api_key = current_app.config['STRIPE_SECRET_KEY']
+    plan = request.form.get('plan', 'monthly')
+    price_id = current_app.config['STRIPE_PRICE_ID_ANNUAL'] if plan == 'annual' else current_app.config['STRIPE_PRICE_ID_MONTHLY']
     try:
         if not current_user.stripe_customer_id:
             customer = stripe.Customer.create(email=current_user.email, name=current_user.name)
@@ -25,7 +27,7 @@ def checkout():
         session = stripe.checkout.Session.create(
             customer=current_user.stripe_customer_id,
             payment_method_types=['card'],
-            line_items=[{'price': current_app.config['STRIPE_PRICE_ID'], 'quantity': 1}],
+            line_items=[{'price': price_id, 'quantity': 1}],
             mode='subscription',
             success_url=url_for('billing.success', _external=True),
             cancel_url=url_for('billing.plans', _external=True),
