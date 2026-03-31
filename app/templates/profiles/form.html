@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if profile else 'New' }} Profile — SafeCard{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-4">{{ 'Edit' if profile else 'New' }} Child Profile</h4>
+<form method="POST">
+  <div class="card p-4 mb-3">
+    <div class="section-label">Basic Info</div>
+    <div class="mb-3">
+      <label class="form-label">Child's Full Name <span class="text-danger">*</span></label>
+      <input type="text" name="name" class="form-control" value="{{ profile.name if profile else '' }}" required>
+    </div>
+    <div class="row g-2">
+      <div class="col-6">
+        <label class="form-label">Age</label>
+        <input type="text" name="age" class="form-control" value="{{ profile.age if profile else '' }}" placeholder="e.g. 7">
+      </div>
+      <div class="col-6">
+        <label class="form-label">Blood Type</label>
+        <select name="blood_type" class="form-select">
+          {% for bt in ['', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Unknown'] %}
+          <option value="{{ bt }}" {{ 'selected' if profile and profile.blood_type == bt }}>{{ bt or 'Select...' }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card p-4 mb-3">
+    <div class="section-label">Medical Info</div>
+    <div class="mb-3">
+      <label class="form-label">Allergies</label>
+      <input type="text" name="allergies" class="form-control" value="{{ profile.allergies if profile else '' }}" placeholder="e.g. Peanuts, Shellfish, Penicillin (comma separated)">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Medications</label>
+      <input type="text" name="medications" class="form-control" value="{{ profile.medications if profile else '' }}" placeholder="e.g. EpiPen, Ventolin (comma separated)">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Medical Conditions</label>
+      <input type="text" name="conditions" class="form-control" value="{{ profile.conditions if profile else '' }}" placeholder="e.g. Asthma, Type 1 Diabetes (comma separated)">
+    </div>
+    <div class="mb-0">
+      <label class="form-label">Food Restrictions</label>
+      <input type="text" name="food_restrictions" class="form-control" value="{{ profile.food_restrictions if profile else '' }}" placeholder="e.g. Gluten-free, No dairy (comma separated)">
+    </div>
+  </div>
+
+  <div class="card p-4 mb-3">
+    <div class="section-label">Doctor & Hospital</div>
+    <div class="mb-3">
+      <label class="form-label">Doctor's Name</label>
+      <input type="text" name="doctor_name" class="form-control" value="{{ profile.doctor_name if profile else '' }}" placeholder="Dr. Sarah Smith">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Doctor's Phone</label>
+      <input type="tel" name="doctor_phone" class="form-control" value="{{ profile.doctor_phone if profile else '' }}" placeholder="+1 (555) 000-0000">
+    </div>
+    <div class="mb-0">
+      <label class="form-label">Preferred Hospital</label>
+      <input type="text" name="hospital" class="form-control" value="{{ profile.hospital if profile else '' }}" placeholder="City General Hospital">
+    </div>
+  </div>
+
+  <div class="card p-4 mb-3">
+    <div class="section-label">Emergency Contacts</div>
+    <div class="row g-2 mb-3">
+      <div class="col-5"><input type="text" name="contact1_name" class="form-control" value="{{ profile.contact1_name if profile else '' }}" placeholder="Name (e.g. Mom)"></div>
+      <div class="col-4"><input type="tel" name="contact1_phone" class="form-control" value="{{ profile.contact1_phone if profile else '' }}" placeholder="Phone"></div>
+      <div class="col-3"><input type="text" name="contact1_relation" class="form-control" value="{{ profile.contact1_relation if profile else '' }}" placeholder="Relation"></div>
+    </div>
+    <div class="row g-2">
+      <div class="col-5"><input type="text" name="contact2_name" class="form-control" value="{{ profile.contact2_name if profile else '' }}" placeholder="Name (e.g. Dad)"></div>
+      <div class="col-4"><input type="tel" name="contact2_phone" class="form-control" value="{{ profile.contact2_phone if profile else '' }}" placeholder="Phone"></div>
+      <div class="col-3"><input type="text" name="contact2_relation" class="form-control" value="{{ profile.contact2_relation if profile else '' }}" placeholder="Relation"></div>
+    </div>
+  </div>
+
+  <div class="card p-4 mb-4">
+    <div class="section-label">Additional Notes</div>
+    <textarea name="notes" class="form-control" rows="3" placeholder="Any other important info...">{{ profile.notes if profile else '' }}</textarea>
+  </div>
+
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('dashboard.index') }}" class="btn btn-outline-secondary flex-fill">Cancel</a>
+    <button type="submit" class="btn btn-brand flex-fill">{{ 'Update Profile' if profile else 'Save Profile' }}</button>
+  </div>
+</form>
+{% endblock %}

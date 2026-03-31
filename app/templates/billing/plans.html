@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Upgrade — SafeCard{% endblock %}
+{% block content %}
+<div class="text-center mb-4">
+  <h3 class="fw-bold">Upgrade to SafeCard Pro</h3>
+  <p class="text-muted">Unlimited profiles for your whole family.</p>
+</div>
+<div class="card p-4 text-center">
+  <div class="display-5 fw-bold text-primary">$4.99<span class="fs-5 text-muted">/mo</span></div>
+  <ul class="list-unstyled mt-4 mb-4 text-start">
+    <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Unlimited child profiles</li>
+    <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>PDF export for every profile</li>
+    <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>QR code sharing</li>
+    <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>SMS & email sharing</li>
+    <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Cancel anytime</li>
+  </ul>
+  <form method="POST" action="{{ url_for('billing.checkout') }}">
+    <button type="submit" class="btn btn-brand btn-lg w-100">Subscribe Now</button>
+  </form>
+</div>
+{% endblock %}

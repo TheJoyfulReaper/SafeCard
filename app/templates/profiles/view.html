@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}{{ profile.name }} — SafeCard{% endblock %}
+{% block content %}
+<!-- Hero -->
+<div class="card p-4 mb-3" style="background: linear-gradient(135deg, #2563EB, #1d4ed8); color: #fff; border: none;">
+  <h3 class="fw-bold mb-1">{{ profile.name }}</h3>
+  <div class="d-flex gap-2 mt-1">
+    {% if profile.age %}<span class="badge bg-white text-primary">Age {{ profile.age }}</span>{% endif %}
+    {% if profile.blood_type %}<span class="badge bg-danger">{{ profile.blood_type }}</span>{% endif %}
+  </div>
+</div>
+
+<!-- Actions -->
+<div class="row g-2 mb-3">
+  <div class="col-3">
+    <a href="{{ url_for('profiles.download_pdf', profile_id=profile.id) }}" class="btn btn-outline-primary w-100 py-3 d-flex flex-column align-items-center">
+      <i class="bi bi-file-pdf fs-4"></i><span class="small mt-1">PDF</span>
+    </a>
+  </div>
+  <div class="col-3">
+    <button class="btn btn-outline-primary w-100 py-3 d-flex flex-column align-items-center" data-bs-toggle="modal" data-bs-target="#qrModal">
+      <i class="bi bi-qr-code fs-4"></i><span class="small mt-1">QR</span>
+    </button>
+  </div>
+  <div class="col-3">
+    <a href="sms:?body={{ share_text|urlencode }}" class="btn btn-outline-primary w-100 py-3 d-flex flex-column align-items-center">
+      <i class="bi bi-chat-dots fs-4"></i><span class="small mt-1">SMS</span>
+    </a>
+  </div>
+  <div class="col-3">
+    <a href="mailto:?subject={{ ('Emergency Info — ' + profile.name)|urlencode }}&body={{ share_text|urlencode }}" class="btn btn-outline-primary w-100 py-3 d-flex flex-column align-items-center">
+      <i class="bi bi-envelope fs-4"></i><span class="small mt-1">Email</span>
+    </a>
+  </div>
+</div>
+
+{% macro tag_list(items, cls) %}
+  {% for item in items %}<span class="{{ cls }}">{{ item }}</span>{% endfor %}
+{% endmacro %}
+
+{% if profile.list_field('allergies') %}
+<div class="card p-3 mb-3">
+  <div class="section-label">⚠️ Allergies</div>
+  {{ tag_list(profile.list_field('allergies'), 'badge-allergy') }}
+</div>
+{% endif %}
+
+{% if profile.list_field('medications') %}
+<div class="card p-3 mb-3">
+  <div class="section-label">💊 Medications</div>
+  {{ tag_list(profile.list_field('medications'), 'badge-med') }}
+</div>
+{% endif %}
+
+{% if profile.list_field('conditions') %}
+<div class="card p-3 mb-3">
+  <div class="section-label">🏥 Medical Conditions</div>
+  {{ tag_list(profile.list_field('conditions'), 'badge-condition') }}
+</div>
+{% endif %}
+
+{% if profile.list_field('food_restrictions') %}
+<div class="card p-3 mb-3">
+  <div class="section-label">🍽️ Food Restrictions</div>
+  {{ tag_list(profile.list_field('food_restrictions'), 'badge-food') }}
+</div>
+{% endif %}
+
+{% if profile.doctor_name or profile.hospital %}
+<div class="card p-3 mb-3">
+  <div class="section-label">👨‍⚕️ Medical Team</div>
+  {% if profile.doctor_name %}<p class="mb-1"><strong>{{ profile.doctor_name }}</strong> {% if profile.doctor_phone %}<a href="tel:{{ profile.doctor_phone }}">{{ profile.doctor_phone }}</a>{% endif %}</p>{% endif %}
+  {% if profile.hospital %}<p class="mb-0 text-muted">{{ profile.hospital }}</p>{% endif %}
+</div>
+{% endif %}
+
+{% if profile.contact1_name or profile.contact2_name %}
+<div class="card p-3 mb-3">
+  <div class="section-label">📞 Emergency Contacts</div>
+  {% if profile.contact1_name %}
+  <p class="mb-1"><strong>{{ profile.contact1_name }}</strong> {% if profile.contact1_relation %}<span class="text-muted">({{ profile.contact1_relation }})</span>{% endif %} — <a href="tel:{{ profile.contact1_phone }}">{{ profile.contact1_phone }}</a></p>
+  {% endif %}
+  {% if profile.contact2_name %}
+  <p class="mb-0"><strong>{{ profile.contact2_name }}</strong> {% if profile.contact2_relation %}<span class="text-muted">({{ profile.contact2_relation }})</span>{% endif %} — <a href="tel:{{ profile.contact2_phone }}">{{ profile.contact2_phone }}</a></p>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if profile.notes %}
+<div class="card p-3 mb-3">
+  <div class="section-label">📝 Notes</div>
+  <p class="mb-0">{{ profile.notes }}</p>
+</div>
+{% endif %}
+
+<div class="d-flex gap-2 mt-3 mb-4">
+  <a href="{{ url_for('profiles.edit', profile_id=profile.id) }}" class="btn btn-outline-primary flex-fill">Edit</a>
+  <form method="POST" action="{{ url_for('profiles.delete', profile_id=profile.id) }}" onsubmit="return confirm('Delete this profile?')" class="flex-fill">
+    <button type="submit" class="btn btn-outline-danger w-100">Delete</button>
+  </form>
+</div>
+
+<!-- QR Modal -->
+<div class="modal fade" id="qrModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content text-center p-4">
+      <h5 class="fw-bold mb-1">QR Emergency Card</h5>
+      <p class="text-muted small mb-3">Scan to view {{ profile.name }}'s emergency info</p>
+      <img src="{{ url_for('profiles.qr_code', profile_id=profile.id) }}" class="img-fluid mx-auto d-block" style="max-width:220px">
+      <p class="text-muted small mt-3">Share this QR code with schools, camps, or caregivers.</p>
+      <button class="btn btn-outline-secondary mt-2" data-bs-dismiss="modal">Close</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
